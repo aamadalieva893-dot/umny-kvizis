@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Умный кризис</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px;
+    background: linear-gradient(135deg, #172554, #4338ca);
+}
+
+header h1 {
+    font-size: 38px;
+    margin: 0;
+}
+
+header p {
+    color: #dbeafe;
+}
+
+.container {
+    max-width: 750px;
+    margin: 35px auto;
+    padding: 25px;
+    background: #1e293b;
+    border-radius: 18px;
+}
+
+h2 {
+    color: #a5b4fc;
+}
+
+select, button {
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+}
+
+select {
+    width: 100%;
+    margin: 10px 0;
+    background: #334155;
+    color: white;
+}
+
+button {
+    background: #6366f1;
+    color: white;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+button:hover {
+    background: #818cf8;
+}
+
+.start {
+    width: 100%;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #334155;
+    margin: 10px 0;
+}
+
+.option:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.correct {
+    background: #15803d;
+}
+
+.wrong {
+    background: #b91c1c;
+}
+
+#quiz, #result {
+    display: none;
+}
+
+.progress {
+    height: 9px;
+    background: #475569;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+#progressBar {
+    height: 9px;
+    width: 0;
+    background: #818cf8;
+    border-radius: 10px;
+}
+
+#feedback {
+    min-height: 25px;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🧠 УМНЫЙ КРИЗИС</h1>
+    <p>Проверь свои знания. Испытай свой интеллект!</p>
+</header>
+
+<div class="container" id="start">
+    <h2>Добро пожаловать!</h2>
+    <p>Выбери категорию и количество вопросов.</p>
+
+    <label>Категория:</label>
+    <select id="category">
+        <option value="Все">Все категории</option>
+        <option value="IT">IT и технологии</option>
+        <option value="Информатика">Информатика</option>
+        <option value="Наука">Наука</option>
+        <option value="История">История</option>
+        <option value="География">География</option>
+        <option value="Математика">Математика</option>
+        <option value="Общие знания">Общие знания</option>
+    </select>
+
+    <label>Количество вопросов:</label>
+    <select id="amount">
+        <option value="10">10 вопросов</option>
+        <option value="15">15 вопросов</option>
+        <option value="all">Все вопросы</option>
+    </select>
+
+    <button class="start" onclick="startQuiz()">
+        Начать викторину 🚀
+    </button>
+</div>
+
+<div class="container" id="quiz">
+    <p id="counter"></p>
+    <div class="progress">
+        <div id="progressBar"></div>
+    </div>
+
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <p id="feedback"></p>
+    <button id="next" onclick="nextQuestion()" disabled>
+        Следующий вопрос →
+    </button>
+</div>
+
+<div class="container" id="result">
+    <h2>🏆 Результаты</h2>
+    <h1 id="score"></h1>
+    <p id="message"></p>
+    <button class="start" onclick="location.reload()">
+        Пройти ещё раз
+    </button>
+</div>
+
+<footer>
+    © 2026 Умный кризис | Образовательный проект
+</footer>
+
+<script>
+
+const questions = [
+
+{
+category:"IT",
+q:"Что означает сокращение IT?",
+a:["Информационные технологии","Интернет-тест","Интересные темы","Интеллектуальный текст"],
+c:0
+},
+{
+category:"IT",
+q:"Что такое искусственный интеллект?",
+a:["Компьютерная игра","Технология выполнения задач, требующих интеллектуальных способностей","Операционная система","Вид интернета"],
+c:1
+},
+{
+category:"IT",
+q:"Что такое HTML?",
+a:["Язык разметки веб-страниц","Антивирус","База данных","Графический редактор"],
+c:0
+},
+{
+category:"IT",
+q:"Что такое CSS?",
+a:["Язык программирования игр","Язык оформления веб-страниц","Поисковая система","Тип компьютера"],
+c:1
+},
+{
+category:"IT",
+q:"Что такое Python?",
+a:["Операционная система","Язык программирования","Браузер","Социальная сеть"],
+c:1
+},
+{
+category:"IT",
+q:"Что такое алгоритм?",
+a:["Последовательность действий для решения задачи","Компьютерная деталь","Вид сайта","Название программы"],
+c:0
+},
+{
+category:"IT",
+q:"Что такое облачное хранилище?",
+a:["Место хранения файлов в интернете","Папка на рабочем столе","Видеоигра","Компьютерный вирус"],
+c:0
+},
+{
+category:"IT",
+q:"Что такое кибербезопасность?",
+a:["Защита информации и систем от цифровых угроз","Создание фотографий","Редактирование видео","Покупка компьютеров"],
+c:0
+},
+{
+category:"Информатика",
+q:"Что является устройством ввода информации?",
+a:["Монитор","Принтер","Клавиатура","Колонки"],
+c:2
+},
+{
+category:"Информатика",
+q:"Сколько бит содержит один байт?",
+a:["4","8","16","32"],
+c:1
+},
+{
+category:"Информатика",
+q:"Что такое браузер?",
+a:["Программа для просмотра сайтов","Антивирус","Клавиатура","Процессор"],
+c:0
+},
+{
+category:"Информатика",
+q:"Как называется главный процессор компьютера?",
+a:["RAM","CPU","USB","HTML"],
+c:1
+},
+{
+category:"Информатика",
+q:"Что такое операционная система?",
+a:["Программа для управления компьютером","Сайт","Компьютерная мышь","Текстовый файл"],
+c:0
+},
+{
+category:"Наука",
+q:"Какая планета известна как Красная планета?",
+a:["Венера","Марс","Юпитер","Сатурн"],
+c:1
+},
+{
+category:"Наука",
+q:"Какой газ необходим человеку для дыхания?",
+a:["Азот","Кислород","Водород","Гелий"],
+c:1
+},
+{
+category:"Наука",
+q:"Сколько костей обычно у взрослого человека?",
+a:["106","206","306","406"],
+c:1
+},
+{
+category:"Наука",
+q:"Как называется центр атома?",
+a:["Электрон","Ядро","Молекула","Клетка"],
+c:1
+},
+{
+category:"Наука",
+q:"Какой орган перекачивает кровь?",
+a:["Лёгкие","Печень","Сердце","Желудок"],
+c:2
+},
+{
+category:"История",
+q:"В каком году закончилась Вторая мировая война?",
+a:["1941","1943","1945","1950"],
+c:2
+},
+{
+category:"История",
+q:"Кто первым полетел в космос?",
+a:["Нил Армстронг","Юрий Гагарин","Алексей Леонов","Илон Маск"],
+c:1
+},
+{
+category:"История",
+q:"Где зародилась древняя цивилизация фараонов?",
+a:["Египет","Индия","Китай","Греция"],
+c:0
+},
+{
+category:"География",
+q:"Какой океан самый большой?",
+a:["Атлантический","Индийский","Тихий","Северный Ледовитый"],
+c:2
+},
+{
+category:"География",
+q:"Как называется столица Франции?",
+a:["Рим","Париж","Берлин","Мадрид"],
+c:1
+},
+{
+category:"География",
+q:"Сколько материков выделяют в традиционной школьной модели России?",
+a:["4","5","6","7"],
+c:2
+},
+{
+category:"География",
+q:"Какая страна имеет форму сапога?",
+a:["Испания","Италия","Германия","Норвегия"],
+c:1
+},
+{
+category:"Математика",
+q:"Сколько будет 12 × 8?",
+a:["86","96","108","88"],
+c:1
+},
+{
+category:"Математика",
+q:"Чему равен квадрат числа 9?",
+a:["18","72","81","99"],
+c:2
+},
+{
+category:"Математика",
+q:"Сколько градусов в прямом угле?",
+a:["45","90","180","360"],
+c:1
+},
+{
+category:"Общие знания",
+q:"Сколько дней в високосном году?",
+a:["364","365","366","367"],
+c:2
+},
+{
+category:"Общие знания",
+q:"Как называется самая большая планета Солнечной системы?",
+a:["Земля","Марс","Юпитер","Нептун"],
+c:2
+}
+
+];
+
+let quizQuestions = [];
+let current = 0;
+let points = 0;
+let answered = false;
+
+function startQuiz() {
+    const category = document.getElementById("category").value;
+    const amount = document.getElementById("amount").value;
+
+    let filtered = questions.filter(q =>
+        category === "Все" || q.category === category
+    );
+
+    filtered.sort(() => Math.random() - 0.5);
+
+    quizQuestions = amount === "all"
+        ? filtered
+        : filtered.slice(0, Number(amount));
+
+    current = 0;
+    points = 0;
+
+    document.getElementById("start").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+
+    showQuestion();
+}
+
+function showQuestion() {
+    answered = false;
+
+    const q = quizQuestions[current];
+
+    document.getElementById("counter").textContent =
+        `Вопрос ${current + 1} из ${quizQuestions.length}`;
+        document.getElementById("progressBar").style.width =
+        `${current / quizQuestions.length * 100}%`;
+
+    document.getElementById("question").textContent = q.q;
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("next").disabled = true;
+
+    const answers = document.getElementById("answers");
+    answers.innerHTML = "";
+
+    q.a.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = answer;
+
+        button.onclick = () => checkAnswer(index);
+
+        answers.appendChild(button);
+    });
+}
+
+function checkAnswer(index) {
+    if (answered) return;
+
+    answered = true;
+
+    const q = quizQuestions[current];
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach((button, i) => {
+        button.disabled = true;
+
+        if (i === q.c) {
+            button.classList.add("correct");
+        }
+
+        if (i === index && index !== q.c) {
+            button.classList.add("wrong");
+        }
+    });
+
+    if (index === q.c) {
+        points++;
+        document.getElementById("feedback").textContent =
+            "✅ Правильно! Молодец!";
+    } else {
+        document.getElementById("feedback").textContent =
+            "❌ Неправильно. Правильный ответ выделен зелёным.";
+    }
+
+    document.getElementById("next").disabled = false;
+}
+
+function nextQuestion() {
+    current++;
+
+    if (current < quizQuestions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    const percent = Math.round(points / quizQuestions.length * 100);
+
+    document.getElementById("score").textContent =
+        `${points} / ${quizQuestions.length}`;
+
+    document.getElementById("progressBar").style.width = "100%";
+
+    let message = "";
+
+    if (percent >= 90) {
+        message = "🏆 Великолепно! Ты настоящий эксперт!";
+    } else if (percent >= 70) {
+        message = "🌟 Отличный результат! Так держать!";
+    } else if (percent >= 50) {
+        message = "👏 Хорошая работа! Есть куда расти!";
+    } else {
+        message = "💡 Не сдавайся! Попробуй ещё раз!";
+    }
+
+    document.getElementById("message").textContent =
+        `${message} Твой результат: ${percent}%.`;
+}
+
+</script>
+</body>
+</html>
